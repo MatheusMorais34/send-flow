@@ -7,36 +7,36 @@ import {
   Settings, 
   LifeBuoy, 
   Plus, 
-  MoreHorizontal, 
   Search, 
   Bell, 
   Grid, 
-  ChevronRight, 
+  LogOut,
   Zap,
+  X,
+  RefreshCw,
+  Trash2,
+  ChevronRight,
   ShieldCheck,
   Activity,
   Cpu,
-  Trash2,
-  X,
-  RefreshCw,
   Phone,
-  LogOut
+  MoreHorizontal
 } from 'lucide-react';
 import { useConnections } from './use-connections';
 import { logout } from '../../services/auth-service';
 
 const ConnectionsPage: React.FC<{ onNavigate: (page: any) => void }> = ({ onNavigate }) => {
-  const { 
-    stats, 
-    connections, 
+  const {
+    connections,
     loading,
-    isAddingConnection, 
+    isAddingConnection,
     setIsAddingConnection,
     newConnectionName,
     setNewConnectionName,
     handleCreate,
     handleDelete,
-    refreshStatus
+    refreshStatus,
+    stats
   } = useConnections();
 
   return (
@@ -77,7 +77,7 @@ const ConnectionsPage: React.FC<{ onNavigate: (page: any) => void }> = ({ onNavi
           <NavItem 
             icon={<Users size={20} />} 
             label="Contatos" 
-            onClick={() => onNavigate('contacts')}
+            onClick={() => onNavigate('contacts')} 
           />
           <NavItem 
             icon={<MessageSquare size={20} />} 
@@ -118,25 +118,12 @@ const ConnectionsPage: React.FC<{ onNavigate: (page: any) => void }> = ({ onNavi
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, maxWidth: '500px' }}>
             <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Nexus Core</h2>
-            <div style={{ 
-              position: 'relative', 
-              flex: 1, 
-              display: 'flex', 
-              alignItems: 'center' 
-            }}>
+            <div style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center' }}>
               <Search size={18} style={{ position: 'absolute', left: '12px', color: 'var(--tertiary)' }} />
               <input 
                 type="text" 
-                placeholder="Buscar conexões..." 
-                style={{ 
-                  width: '100%', 
-                  padding: '10px 10px 10px 40px', 
-                  borderRadius: '10px', 
-                  border: 'none', 
-                  background: 'var(--neutral)',
-                  outline: 'none',
-                  fontSize: '0.9rem'
-                }} 
+                placeholder="Buscar conexões ativas..." 
+                style={{ width: '100%', padding: '10px 10px 10px 40px', borderRadius: '10px', border: 'none', background: 'var(--neutral)', outline: 'none', fontSize: '0.9rem' }} 
               />
             </div>
           </div>
@@ -145,6 +132,10 @@ const ConnectionsPage: React.FC<{ onNavigate: (page: any) => void }> = ({ onNavi
             <Bell size={20} style={{ color: 'var(--secondary)', cursor: 'pointer' }} />
             <Grid size={20} style={{ color: 'var(--secondary)', cursor: 'pointer' }} />
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', paddingLeft: '1.5rem', borderLeft: '1px solid var(--border-subtle)' }}>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>Alex Rivera</div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--tertiary)' }}>Diretor de Ops</div>
+              </div>
               <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 600 }}>
                 AR
               </div>
@@ -152,27 +143,29 @@ const ConnectionsPage: React.FC<{ onNavigate: (page: any) => void }> = ({ onNavi
           </div>
         </header>
 
-        {/* Connections Content */}
-        <div style={{ padding: '2rem 3rem', animation: 'fadeIn 0.5s ease-out', flex: 1 }}>
-          <div style={{ marginBottom: '2rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--tertiary)', fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', marginBottom: '0.5rem' }}>
-              Gerenciamento <ChevronRight size={14} /> Conexões Evolution
+        <div style={{ padding: '2rem' }} className="animate-fade-in">
+          {/* Page Title & Actions */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2.5rem' }}>
+            <div>
+              <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '0.5rem' }}>Conexões WhatsApp</h1>
+              <p style={{ color: 'var(--tertiary)', fontSize: '0.95rem' }}>Gerencie suas instâncias da Evolution API em tempo real.</p>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div>
-                <h1 style={{ fontSize: '2.25rem', fontWeight: 700, marginBottom: '0.5rem' }}>Canais WhatsApp</h1>
-                <p style={{ color: 'var(--tertiary)', fontSize: '1rem', maxWidth: '600px' }}>
-                  Conecte suas instâncias do WhatsApp através da Evolution API para disparos em massa e automação.
-                </p>
-              </div>
-              <button 
-                className="primary" 
-                style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.85rem 1.5rem', fontWeight: 600 }}
-                onClick={() => setIsAddingConnection(true)}
-              >
-                <Plus size={20} /> Nova Instância
-              </button>
-            </div>
+            <button 
+              className="primary" 
+              onClick={() => setIsAddingConnection(true)}
+              style={{ 
+                padding: '12px 24px', 
+                borderRadius: '12px', 
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontWeight: 600,
+                fontSize: '0.9rem'
+              }}
+            >
+              <Plus size={18} />
+              Novo Canal
+            </button>
           </div>
 
           {/* Small Stats Grid */}
@@ -317,19 +310,17 @@ const ConnectionsPage: React.FC<{ onNavigate: (page: any) => void }> = ({ onNavi
                 onClick={() => setIsAddingConnection(true)}
                 style={{ 
                   border: '2px dashed var(--border-subtle)', 
-                  borderRadius: 'var(--radius-lg)', 
+                  borderRadius: '16px', 
                   display: 'flex', 
                   flexDirection: 'column', 
                   alignItems: 'center', 
                   justifyContent: 'center',
                   padding: '2rem',
                   cursor: 'pointer',
-                  transition: 'var(--transition-smooth)',
+                  transition: 'all 0.2s',
                   background: 'rgba(255,255,255,0.4)',
                   minHeight: '340px'
                 }} 
-                onMouseOver={(e) => e.currentTarget.style.background = 'white'} 
-                onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.4)'}
               >
                 <div style={{ 
                   width: '48px', 
@@ -441,7 +432,7 @@ const NavItem = ({ icon, label, active = false, onClick }: any) => (
       background: active ? 'var(--neutral)' : 'transparent',
       color: active ? 'var(--primary)' : 'var(--tertiary)',
       fontWeight: active ? 600 : 500,
-      transition: 'var(--transition-smooth)',
+      transition: 'all 0.2s',
       border: active ? '1px solid var(--border-subtle)' : '1px solid transparent'
     }}
   >

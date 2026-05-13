@@ -7,12 +7,12 @@ export const useDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState([
-    { label: 'Conexões Ativas', value: '0', change: '...', trend: 'stable' },
-    { label: 'Total de Contatos', value: '0', change: '...', trend: 'stable' },
-    { label: 'Mensagens Enviadas', value: '0', change: '...', trend: 'stable' },
-    { label: 'Uptime do Sistema', value: '99.9%', change: 'Estável', trend: 'stable' },
-  ]);
+  const [stats, setStats] = useState({
+    activeConnections: '0',
+    totalContacts: '0',
+    totalMessages: '0',
+    uptime: '99.9%'
+  });
 
   const fetchStats = async () => {
     try {
@@ -26,12 +26,12 @@ export const useDashboard = () => {
       const totalContacts = contacts.length;
       const sentMsgs = msgs.filter(m => m.status === 'sent').length;
 
-      setStats([
-        { label: 'Conexões Ativas', value: activeConns.toLocaleString(), change: 'Tempo Real', trend: 'stable' },
-        { label: 'Total de Contatos', value: totalContacts.toLocaleString(), change: 'Total', trend: 'stable' },
-        { label: 'Mensagens Enviadas', value: sentMsgs.toLocaleString(), change: 'Histórico', trend: 'stable' },
-        { label: 'Uptime do Sistema', value: '99.9%', change: 'Estável', trend: 'stable' },
-      ]);
+      setStats({
+        activeConnections: activeConns.toLocaleString(),
+        totalContacts: totalContacts.toLocaleString(),
+        totalMessages: sentMsgs.toLocaleString(),
+        uptime: '99.9%'
+      });
     } catch (error) {
       console.error("Erro ao buscar estatísticas do dashboard:", error);
     } finally {

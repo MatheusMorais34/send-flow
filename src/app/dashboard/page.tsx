@@ -94,7 +94,7 @@ const DashboardPage: React.FC<{ onNavigate: (page: any) => void }> = ({ onNaviga
       </aside>
 
       {/* Main Content */}
-      <main style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100vh', overflowY: 'auto' }}>
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         {/* Header */}
         <header style={{ 
           height: '70px', 
@@ -157,30 +157,65 @@ const DashboardPage: React.FC<{ onNavigate: (page: any) => void }> = ({ onNaviga
             </div>
             <div style={{ display: 'flex', gap: '0.75rem' }}>
               <button style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '0.5rem', 
-                padding: '0.6rem 1rem', 
-                borderRadius: '8px', 
-                border: '1px solid var(--border-subtle)', 
-                background: 'white',
-                cursor: 'pointer',
-                fontSize: '0.85rem',
-                fontWeight: 500
+                padding: '12px 20px', 
+                borderRadius: '12px', 
+                background: 'white', 
+                border: '1px solid var(--border-subtle)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontWeight: 600,
+                fontSize: '0.9rem'
               }}>
-                <Calendar size={16} /> Últimos 7 Dias
+                <Calendar size={18} />
+                Últimos 7 Dias
               </button>
-              <button className="primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem' }}>
-                <Download size={16} /> Exportar Relatório
+              <button className="primary" style={{ 
+                padding: '12px 24px', 
+                borderRadius: '12px', 
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontWeight: 600,
+                fontSize: '0.9rem'
+              }}>
+                <Download size={18} />
+                Relatório
               </button>
             </div>
           </div>
 
           {/* Stats Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
-            {stats.map((stat, i) => (
-              <StatCard key={i} {...stat} />
-            ))}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem', marginBottom: '2.5rem' }}>
+            <StatCard 
+              icon={<Share2 size={22} />} 
+              label="Conexões Ativas" 
+              value={stats.activeConnections} 
+              trend="+12%" 
+              trendText="vs mês ant." 
+            />
+            <StatCard 
+              icon={<Users size={22} />} 
+              label="Total de Contatos" 
+              value={stats.totalContacts} 
+              trend="+5.4%" 
+              trendText="novos leads" 
+            />
+            <StatCard 
+              icon={<MessageSquare size={22} />} 
+              label="Mensagens Enviadas" 
+              value={stats.totalMessages} 
+              trend="+28%" 
+              trendText="engajamento" 
+            />
+            <StatCard 
+              icon={<Activity size={22} />} 
+              label="Uptime Sistema" 
+              value="99.9%" 
+              trend="Estável" 
+              trendText="Global" 
+              status="success"
+            />
           </div>
 
           {/* Middle Row */}

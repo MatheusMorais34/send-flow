@@ -9,31 +9,32 @@ import {
   Plus, 
   Search, 
   Bell, 
-  ChevronRight, 
+  Grid, 
+  LogOut,
   Zap,
   Trash2,
-  Edit2,
-  X,
+  Filter,
+  Download,
+  Mail,
   Phone,
-  User as UserIcon,
-  LogOut
+  Tag
 } from 'lucide-react';
 import { useContacts } from './use-contacts';
 import { logout } from '../../services/auth-service';
-import { formatPhone } from './utils';
 
 const ContactsPage: React.FC<{ onNavigate: (page: any) => void }> = ({ onNavigate }) => {
-  const { 
-    contacts, 
-    loading,
-    isAddingContact, 
-    setIsAddingContact,
-    formData,
-    setFormData,
-    handleSave,
-    handleDelete,
-    startEdit,
-    resetForm
+  const {
+    contacts,
+    isAdding,
+    setIsAdding,
+    newName,
+    setNewName,
+    newPhone,
+    setNewPhone,
+    newEmail,
+    setNewEmail,
+    handleCreate,
+    handleDelete
   } = useContacts();
 
   return (
@@ -69,12 +70,12 @@ const ContactsPage: React.FC<{ onNavigate: (page: any) => void }> = ({ onNavigat
           <NavItem 
             icon={<Share2 size={20} />} 
             label="Conexões" 
-            onClick={() => onNavigate('connections')}
+            onClick={() => onNavigate('connections')} 
           />
           <NavItem 
             icon={<Users size={20} />} 
             label="Contatos" 
-            active={true}
+            active={true} 
           />
           <NavItem 
             icon={<MessageSquare size={20} />} 
@@ -123,98 +124,187 @@ const ContactsPage: React.FC<{ onNavigate: (page: any) => void }> = ({ onNavigat
               />
             </div>
           </div>
+
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
             <Bell size={20} style={{ color: 'var(--secondary)', cursor: 'pointer' }} />
-            <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 600 }}>AR</div>
+            <Grid size={20} style={{ color: 'var(--secondary)', cursor: 'pointer' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', paddingLeft: '1.5rem', borderLeft: '1px solid var(--border-subtle)' }}>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>Alex Rivera</div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--tertiary)' }}>Diretor de Ops</div>
+              </div>
+              <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 600 }}>
+                AR
+              </div>
+            </div>
           </div>
         </header>
 
-        <div style={{ padding: '2rem 3rem', animation: 'fadeIn 0.5s ease-out', flex: 1 }}>
-          <div style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '2rem' }} className="animate-fade-in">
+          {/* Page Title & Actions */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2.5rem' }}>
             <div>
-              <h1 style={{ fontSize: '2.25rem', fontWeight: 700, marginBottom: '0.5rem' }}>Contatos</h1>
-              <p style={{ color: 'var(--tertiary)', fontSize: '1rem' }}>Gerencie sua base de contatos para comunicações estratégicas.</p>
+              <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '0.5rem' }}>Meus Contatos</h1>
+              <p style={{ color: 'var(--tertiary)', fontSize: '0.95rem' }}>Gerencie sua lista de leads e clientes de forma organizada.</p>
             </div>
             <button 
               className="primary" 
-              style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.85rem 1.5rem', fontWeight: 600 }}
-              onClick={() => setIsAddingContact(true)}
+              onClick={() => setIsAdding(true)}
+              style={{ 
+                padding: '12px 24px', 
+                borderRadius: '12px', 
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontWeight: 600,
+                fontSize: '0.9rem'
+              }}
             >
-              <Plus size={20} /> Novo Contato
+              <Plus size={18} />
+              Novo Contato
             </button>
           </div>
 
-          {loading ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--tertiary)' }}>Carregando contatos...</div>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
-              {contacts.map((contact) => (
-                <div key={contact.id} className="card" style={{ padding: '1.5rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
-                    <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                      <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--neutral)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', border: '1px solid var(--border-subtle)' }}>
-                        <UserIcon size={24} />
-                      </div>
-                      <div>
-                        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>{contact.name}</h3>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--tertiary)', fontSize: '0.85rem', fontWeight: 500, marginTop: '4px' }}>
-                          <Phone size={14} /> {formatPhone(contact.phone)}
-                        </div>
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', gap: '0.25rem' }}>
-                      <button onClick={() => startEdit(contact)} style={{ background: 'none', border: 'none', color: 'var(--tertiary)', cursor: 'pointer', padding: '4px' }}>
-                        <Edit2 size={18} />
-                      </button>
-                      <button onClick={() => handleDelete(contact.id!)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '4px' }}>
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-              {contacts.length === 0 && (
-                <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '4rem', color: 'var(--tertiary)', border: '2px dashed var(--border-subtle)', borderRadius: '16px' }}>
-                  Nenhum contato encontrado. Comece adicionando um!
-                </div>
-              )}
+          {/* Filters Bar */}
+          <div className="card" style={{ padding: '1rem 1.5rem', marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '1.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--primary)', fontWeight: 700, fontSize: '0.9rem' }}>
+                <Users size={18} /> Todos ({contacts.length})
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--tertiary)', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer' }}>
+                <Tag size={18} /> Segmentos
+              </div>
             </div>
-          )}
+            <div style={{ display: 'flex', gap: '1rem' }}>
+              <button style={{ background: 'none', border: '1px solid var(--border-subtle)', padding: '8px 16px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', fontWeight: 600 }}>
+                <Filter size={16} /> Filtros
+              </button>
+              <button style={{ background: 'none', border: '1px solid var(--border-subtle)', padding: '8px 16px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', fontWeight: 600 }}>
+                <Download size={16} /> Exportar
+              </button>
+            </div>
+          </div>
+
+          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ textAlign: 'left', background: '#f8fafc', borderBottom: '1px solid var(--border-subtle)' }}>
+                  <th style={{ padding: '1.25rem 2rem', fontSize: '0.75rem', fontWeight: 700, color: 'var(--tertiary)', textTransform: 'uppercase' }}>Contato</th>
+                  <th style={{ padding: '1.25rem 2rem', fontSize: '0.75rem', fontWeight: 700, color: 'var(--tertiary)', textTransform: 'uppercase' }}>WhatsApp</th>
+                  <th style={{ padding: '1.25rem 2rem', fontSize: '0.75rem', fontWeight: 700, color: 'var(--tertiary)', textTransform: 'uppercase' }}>E-mail</th>
+                  <th style={{ padding: '1.25rem 2rem', fontSize: '0.75rem', fontWeight: 700, color: 'var(--tertiary)', textTransform: 'uppercase' }}>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {contacts.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} style={{ padding: '4rem', textAlign: 'center', color: 'var(--tertiary)' }}>Nenhum contato encontrado.</td>
+                  </tr>
+                ) : contacts.map((contact) => (
+                  <tr key={contact.id} style={{ borderBottom: '1px solid var(--border-subtle)', transition: 'all 0.2s' }}>
+                    <td style={{ padding: '1.25rem 2rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
+                          {contact.name.charAt(0)}
+                        </div>
+                        <div style={{ fontWeight: 700 }}>{contact.name}</div>
+                      </div>
+                    </td>
+                    <td style={{ padding: '1.25rem 2rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--secondary)', fontWeight: 500 }}>
+                        <Phone size={14} style={{ color: 'var(--primary)' }} />
+                        {contact.phone}
+                      </div>
+                    </td>
+                    <td style={{ padding: '1.25rem 2rem', color: 'var(--tertiary)', fontWeight: 500 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <Mail size={14} />
+                        {contact.email || '---'}
+                      </div>
+                    </td>
+                    <td style={{ padding: '1.25rem 2rem' }}>
+                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <button style={{ background: 'none', border: 'none', color: 'var(--tertiary)', cursor: 'pointer', padding: '4px' }}>
+                          <Settings size={18} />
+                        </button>
+                        <button 
+                          onClick={() => handleDelete(contact.id!)}
+                          style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '4px' }}
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        {/* Modal */}
-        {isAddingContact && (
-          <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, backdropFilter: 'blur(4px)' }}>
+        {/* Modal for new contact */}
+        {isAdding && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100,
+            backdropFilter: 'blur(4px)'
+          }}>
             <div className="card" style={{ width: '450px', padding: '2.5rem', animation: 'fadeIn 0.3s ease-out' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-                <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>{formData.name ? 'Editar Contato' : 'Novo Contato'}</h2>
-                <X size={24} style={{ cursor: 'pointer', color: 'var(--tertiary)' }} onClick={resetForm} />
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginBottom: '2rem' }}>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '1.5rem' }}>Adicionar Contato</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.5rem' }}>NOME COMPLETO</label>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--tertiary)' }}>Nome Completo</label>
                   <input 
                     type="text" 
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Ex: João Silva"
-                    style={{ width: '100%', padding: '14px', borderRadius: '12px', border: '1px solid var(--border-subtle)', outline: 'none', background: '#f8fafc' }} 
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="João Silva"
+                    style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1.5px solid var(--border-subtle)', outline: 'none' }} 
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.5rem' }}>TELEFONE / WHATSAPP</label>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--tertiary)' }}>WhatsApp (DDI + DDD + Número)</label>
                   <input 
                     type="text" 
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="Ex: 11999999999"
-                    style={{ width: '100%', padding: '14px', borderRadius: '12px', border: '1px solid var(--border-subtle)', outline: 'none', background: '#f8fafc' }} 
+                    value={newPhone}
+                    onChange={(e) => setNewPhone(e.target.value)}
+                    placeholder="5511999999999"
+                    style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1.5px solid var(--border-subtle)', outline: 'none' }} 
                   />
                 </div>
-              </div>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <button style={{ flex: 1, padding: '1rem', borderRadius: '12px', border: '1px solid var(--border-subtle)', background: 'white', fontWeight: 700, cursor: 'pointer' }} onClick={resetForm}>Cancelar</button>
-                <button className="primary" style={{ flex: 1, padding: '1rem', borderRadius: '12px', fontWeight: 700 }} onClick={handleSave}>Salvar Contato</button>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--tertiary)' }}>E-mail (Opcional)</label>
+                  <input 
+                    type="email" 
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder="joao@exemplo.com"
+                    style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1.5px solid var(--border-subtle)', outline: 'none' }} 
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
+                  <button 
+                    onClick={() => setIsAdding(false)}
+                    style={{ flex: 1, padding: '12px', borderRadius: '10px', border: '1.5px solid var(--border-subtle)', background: 'white', fontWeight: 700, cursor: 'pointer' }}
+                  >
+                    Cancelar
+                  </button>
+                  <button 
+                    className="primary" 
+                    onClick={handleCreate}
+                    style={{ flex: 1, padding: '12px', borderRadius: '10px', fontWeight: 700 }}
+                  >
+                    Salvar Contato
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -231,19 +321,18 @@ const NavItem = ({ icon, label, active = false, onClick }: any) => (
       display: 'flex', 
       alignItems: 'center', 
       gap: '0.75rem', 
-      padding: '0.75rem 1rem', 
-      borderRadius: '10px', 
+      padding: '0.85rem 1rem', 
+      borderRadius: '12px', 
       cursor: 'pointer',
-      background: active ? 'var(--neutral)' : 'transparent',
+      background: active ? 'rgba(37, 99, 235, 0.08)' : 'transparent',
       color: active ? 'var(--primary)' : 'var(--tertiary)',
-      fontWeight: active ? 600 : 500,
-      transition: 'var(--transition-smooth)',
-      border: active ? '1px solid var(--border-subtle)' : '1px solid transparent'
+      fontWeight: active ? 700 : 500,
+      transition: 'all 0.2s'
     }}
   >
     {icon}
-    <span style={{ fontSize: '0.9rem' }}>{label}</span>
-    {active && <ChevronRight size={16} style={{ marginLeft: 'auto' }} />}
+    <span style={{ fontSize: '0.95rem' }}>{label}</span>
+    {active && <div style={{ width: '4px', height: '18px', background: 'var(--primary)', borderRadius: '10px', marginLeft: 'auto' }}></div>}
   </div>
 );
 

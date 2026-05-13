@@ -3,20 +3,17 @@ import { Contact } from '../../types/contact';
 import { 
   createContact, 
   getContacts, 
-  updateContact, 
   deleteContact 
 } from '../../services/contact-service';
 
 export const useContacts = () => {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isAddingContact, setIsAddingContact] = useState(false);
-  const [editingContact, setEditingContact] = useState<Contact | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
   
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: ''
-  });
+  const [newName, setNewName] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [newEmail, setNewEmail] = useState('');
 
   const fetchContacts = async () => {
     try {
@@ -33,24 +30,21 @@ export const useContacts = () => {
     fetchContacts();
   }, []);
 
-  const handleSave = async () => {
-    if (!formData.name.trim() || !formData.phone.trim()) return;
+  const handleCreate = async () => {
+    if (!newName.trim() || !newPhone.trim()) return;
     try {
-      if (editingContact) {
-        await updateContact(editingContact.id!, { 
-          name: formData.name, 
-          phone: formData.phone 
-        });
-      } else {
-        await createContact({ 
-          name: formData.name, 
-          phone: formData.phone 
-        });
-      }
-      resetForm();
+      await createContact({ 
+        name: newName, 
+        phone: newPhone,
+        email: newEmail
+      });
+      setNewName('');
+      setNewPhone('');
+      setNewEmail('');
+      setIsAdding(false);
       fetchContacts();
     } catch (error) {
-      console.error("Failed to save contact", error);
+      console.error("Failed to create contact", error);
     }
   };
 
@@ -64,28 +58,18 @@ export const useContacts = () => {
     }
   };
 
-  const resetForm = () => {
-    setFormData({ name: '', phone: '' });
-    setIsAddingContact(false);
-    setEditingContact(null);
-  };
-
-  const startEdit = (contact: Contact) => {
-    setEditingContact(contact);
-    setFormData({ name: contact.name, phone: contact.phone });
-    setIsAddingContact(true);
-  };
-
   return {
     contacts,
     loading,
-    isAddingContact,
-    setIsAddingContact,
-    formData,
-    setFormData,
-    handleSave,
-    handleDelete,
-    startEdit,
-    resetForm
+    isAdding,
+    setIsAdding,
+    newName,
+    setNewName,
+    newPhone,
+    setNewPhone,
+    newEmail,
+    setNewEmail,
+    handleCreate,
+    handleDelete
   };
 };
